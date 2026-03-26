@@ -239,6 +239,7 @@ CRITICAL RULES:
 2. Preserve ALL [[kr→en]] markers by replacing them with the "en" part only.
 3. ${formalityNote}
 4. Preserve Markdown formatting (headers, bullet points, code fences).
+5. OUTPUT MUST BE IN ENGLISH ONLY. Do NOT output any Chinese, Japanese, or other non-English characters. If the source contains Chinese characters, translate them into English.
 
 REQUIRED TERM MAPPINGS (use these exact English terms):
 ${glossaryLines.length > 0 ? glossaryLines.join("\n") : "  (none)"}
@@ -371,9 +372,13 @@ function estimateTokenCount(text: string): number {
  * postProcess("[KEEP_0] translated text", [{placeholder:"[KEEP_0]", original:"<system>"}])
  * // → "<system> translated text"
  */
+// Matches CJK Unified Ideographs (Chinese/Japanese kanji) but NOT Korean Hangul
+const CJK_REGEX = /[\u4E00-\u9FFF\u3400-\u4DBF\uF900-\uFAFF]/g;
+
 export function postProcess(
   translatedText: string,
-  preservedEntries: PreservedEntry[]
+  preservedEntries: PreservedEntry[],
+  direction: TranslationDirection = "kr-to-en"
 ): string {
   let result = translatedText;
 
@@ -385,6 +390,15 @@ export function postProcess(
       console.warn(`postProcess: placeholder ${placeholder} missing in output`);
       // Attempt to append at a sensible location
       result = `${original}\n${result}`;
+    }
+  }
+
+  // For KR→EN: warn if Chinese characters leaked into the English output
+  if (direction === "kr-to-en") {
+    const cjkMatches = result.match(CJK_REGEX);
+    if (cjkMatches && cjkMatches.length > 0) {
+      console.warn(`postProcess: Chinese/CJK characters detected in EN output: ${[...new Set(cjkMatches)].join("")}`);
+      result = result + "\n\n⚠️ Warning: The output may contain untranslated Chinese characters. Please review the highlighted text.";
     }
   }
 
@@ -432,7 +446,7 @@ export async function runTranslationEngine(
     const keepCount = preservedEntries.length;
     const res = await llmTranslate(baseUrl, prompt, model, params, keepCount);
     // UF-08
-    const final = postProcess(res.translatedText, preservedEntries);
+    const final = postProcess(res.translatedText, preservedEntries, direction);
     resultParts.push(final);
     totalMeta.generationTimeMs += res.meta.generationTimeMs;
     totalMeta.tokenCount += res.meta.tokenCount;
