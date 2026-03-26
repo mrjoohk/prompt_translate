@@ -393,6 +393,10 @@ export function postProcess(
     }
   }
 
+  // Strip any un-resolved glossary injection markers [[kr→en]] → keep only the 'en' part
+  // (LLM sometimes keeps the marker intact instead of following rule #2)
+  result = result.replace(/\[\[.+?→(.+?)\]\]/g, "$1");
+
   // For KR→EN: warn if Chinese characters leaked into the English output
   if (direction === "kr-to-en") {
     const cjkMatches = result.match(CJK_REGEX);
