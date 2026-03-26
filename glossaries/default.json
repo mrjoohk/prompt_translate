@@ -53,7 +53,9 @@
     "출력 형식": "output format",
     "예시": "example",
     "네거티브 예시": "negative example",
-    "포지티브 예시": "positive example"
+    "포지티브 예시": "positive example",
+    "층": "layer",
+    "레이어": "layer"
   },
   "intensity_map": {
     "반드시": "MUST",
