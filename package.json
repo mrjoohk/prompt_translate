@@ -1,0 +1,128 @@
+{
+  "name": "prompt-translate",
+  "displayName": "PromptTranslate",
+  "description": "KR→EN prompt translation with local LLM (Ollama). Preserves structure, technical terms, and instruction intensity.",
+  "version": "0.1.0",
+  "publisher": "austin",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "promptTranslate.translate",
+        "title": "Translate Prompt (KR→EN)",
+        "category": "PromptTranslate"
+      },
+      {
+        "command": "promptTranslate.translateSelectionToEN",
+        "title": "Translate Selection → English (KR→EN)",
+        "category": "PromptTranslate"
+      },
+      {
+        "command": "promptTranslate.translateSelectionToKR",
+        "title": "Translate Selection → Korean (EN→KR)",
+        "category": "PromptTranslate"
+      },
+      {
+        "command": "promptTranslate.openGlossary",
+        "title": "Open Glossary Editor",
+        "category": "PromptTranslate"
+      },
+      {
+        "command": "promptTranslate.checkOllama",
+        "title": "Check Ollama Connection",
+        "category": "PromptTranslate"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "promptTranslate.translateSelectionToEN",
+          "when": "editorHasSelection",
+          "group": "promptTranslate@1"
+        },
+        {
+          "command": "promptTranslate.translateSelectionToKR",
+          "when": "editorHasSelection",
+          "group": "promptTranslate@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "promptTranslate.translate",
+        "key": "ctrl+shift+t",
+        "mac": "cmd+shift+t",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "PromptTranslate",
+      "properties": {
+        "promptTranslate.ollamaUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama server URL"
+        },
+        "promptTranslate.model": {
+          "type": "string",
+          "default": "qwen2.5:7b",
+          "description": "Ollama model to use for translation"
+        },
+        "promptTranslate.temperature": {
+          "type": "number",
+          "default": 0.1,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "LLM temperature (lower = more deterministic)"
+        },
+        "promptTranslate.globalGlossaryPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to global glossary JSON file"
+        },
+        "promptTranslate.tokenizer": {
+          "type": "string",
+          "enum": ["cl100k", "o200k"],
+          "default": "cl100k",
+          "description": "Tokenizer for token count comparison"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@types/jest": "^29.0.0",
+    "typescript": "^5.3.0",
+    "jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "jest-mock-extended": "^3.0.0"
+  },
+  "dependencies": {
+    "js-tiktoken": "^1.0.12"
+  },
+  "overrides": {
+    "glob": "^13.0.6"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "roots": ["<rootDir>/tests"],
+    "testMatch": ["**/tests/**/*.test.ts"],
+    "globals": {
+      "ts-jest": {
+        "tsconfig": "./tsconfig.test.json"
+      }
+    }
+  }
+}
